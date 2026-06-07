@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+    
+    <div class="nav-brand">
+    <div id="nav-site-name">🚇 Next Stop</div>
+    <span class="nav-caption" id="nav-caption">
+        Connecting Every Stop of Your Journey
+    </span>
+</div>
+    <div class="nav-links">
+        <a href="index.html" id="nav-home"></a>
+        <a href="booking.html" id="nav-book"></a>
+        <a href="login.html" id="nav-login" class="btn-outline"></a>
+        <a href="signup.html" id="nav-signup" class="btn-primary"></a>
+    </div>
+    <div class="lang-switcher">
+        <button onclick="setLang('en')" id="lang-en">EN</button>
+        <button onclick="setLang('bn')" id="lang-bn">বাং</button>
+        <button onclick="setLang('hi')" id="lang-hi">हि</button>
+    </div>
+</nav>
+
+<div class="about-page">
+
+    <div class="about-hero">
+        <h1 id="about-title"></h1>
+        <p id="about-desc"></p>
+    </div>
+
+    <div class="about-grid">
+        <div class="about-card">
+            <div class="icon">🎯</div>
+            <h3 id="mission-title"></h3>
+            <p id="mission-desc"></p>
+        </div>
+
+        <div class="about-card">
+            <div class="icon">🌐</div>
+            <h3 id="coverage-title"></h3>
+            <p id="coverage-desc"></p>
+        </div>
+
+        <div class="about-card">
+            <div class="icon">🚇</div>
+         <h3 id="metro-title"></h3>
+            <p id="metro-desc">Kolkata, Delhi, Mumbai, Bangalore, Chennai, Hyderabad and Pune integrated transit support.</p>
+        </div>
+
+        <div class="about-card">
+            <div class="icon">⚡</div>
+            <h3  id="smart-title">Smart Experience</h3>
+            <p id="smart-desc">Fast booking, live updates, and seamless multi-language support for all passengers.</p>
+        </div>
+    </div>
+
+    <div class="about-highlight">
+        <h2 id="why-title">Why Choose Us?</h2>
+        <p id="why-desc">
+            We aim to make public transport simpler, faster, and more reliable through
+            real-time tracking and unified journey planning across India.
+        </p>
+    </div>
+
+</div>
+
+<footer>
+    <div class="footer-grid">
+        <div class="footer-col">
+            <h3>🚇 <span id="footer-site"></span></h3>
+            <p id="footer-desc"></p>
+        </div>
+
+        <div class="footer-col">
+            <h4 id="footer-links-title"></h4>
+            <ul>
+                <li><a href="index.html" id="footer-home"></a></li>
+                <li><a href="booking.html" id="footer-book"></a></li>
+            </ul>
+        </div>
+
+        <div class="footer-col">
+            <h4 id="footer-contact-title"></h4>
+            <p>📧 nextstophelp@gmail.com</p>
+            <p>📞 1800-123-4567</p>
+        </div>
+    </div>
+
+    <div class="footer-bottom" id="footer-rights"></div>
+</footer>
+
+<script src="lang.js"></script>
+<script>
+function applyLang() {
+    document.getElementById('nav-site-name').textContent = t('siteName');
+    document.getElementById('nav-home').textContent = t('home');
+    document.getElementById('nav-book').textContent = t('bookTicket');
+    document.getElementById('nav-login').textContent = t('login');
+    document.getElementById('nav-signup').textContent = t('signup');
+
+    document.getElementById('about-title').textContent = t('aboutTitle');
+    document.getElementById('about-desc').textContent = t('aboutDesc');
+    document.getElementById('mission-title').textContent = t('ourMission');
+    document.getElementById('mission-desc').textContent = t('missionDesc');
+
+    document.getElementById('footer-site').textContent = t('siteName');
+    document.getElementById('footer-desc').textContent = t('footerDesc');
+    document.getElementById('footer-links-title').textContent = t('footerLinks');
+    document.getElementById('footer-contact-title').textContent = t('footerContact');
+    document.getElementById('footer-home').textContent = t('home');
+    document.getElementById('footer-book').textContent = t('bookTicket');
+    document.getElementById('footer-rights').textContent = t('footerRights');
+  
+
+    document.getElementById('coverage-title').textContent = t('coverageTitle');
+    document.getElementById('coverage-desc').textContent = t('coverageDesc');
+
+    document.getElementById('metro-title').textContent = t('metroTitle');
+    document.getElementById('metro-desc').textContent = t('metroDesc');
+
+    document.getElementById('smart-title').textContent = t('smartTitle');
+    document.getElementById('smart-desc').textContent = t('smartDesc');
+
+    document.getElementById('why-title').textContent = t('whyTitle');
+    document.getElementById('why-desc').textContent = t('whyDesc');
+    document.querySelectorAll('.lang-switcher button')
+        .forEach(b => b.classList.remove('active-lang'));
+
+    document.getElementById('lang-' + currentLang)
+        .classList.add('active-lang');
+
+document.getElementById('nav-site-name').textContent =
+    "🚇 " + t('siteName');
+
+document.getElementById('nav-caption').textContent =
+    t('tagline');
+    }
+applyLang();
+
+</script>
+
+</body>
+</html>

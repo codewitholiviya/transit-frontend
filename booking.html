@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Ticket - Next Stop</title>
+<link
+rel="stylesheet"
+href="https://unpkg.com/leaflet/dist/leaflet.css"
+/>
+
+<script
+src="https://unpkg.com/leaflet/dist/leaflet.js">
+</script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav class="navbar">
+
+    <div class="nav-brand">
+        🚇 Next Stop
+        <span class="nav-caption">
+        Connecting Every Stop of Your Journey
+    </span>
+    </div>
+
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="login.html">Login</a>
+        <a href="booking.html">My Bookings</a>
+    </div>
+
+</nav>
+
+<div class="booking-page">
+
+    <div class="booking-card">
+
+        <h2 style="text-align:center;">
+            🎫 Book Ticket
+        </h2>
+
+        <div class="form-group">
+
+            <label>Select Route</label>
+
+            <select id="route-select"></select>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>From</label>
+
+            <select id="from-select"></select>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>To</label>
+
+            <select id="to-select"></select>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Travel Date</label>
+
+            <input type="date" id="travel-date">
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Passengers</label>
+
+            <select id="passengers">
+
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+
+            </select>
+
+        </div>
+
+        <h3 id="fare">
+            Total Fare: ₹50
+        </h3>
+
+        <button
+            class="booking-btn"
+            onclick="handleBooking()">
+
+            Pay & Book Ticket
+
+        </button>
+        <button id="track-btn"
+        onclick="trackJourney()"
+        class="booking-btn"
+        style="display:none;">
+    📍 Track Journey
+</button>
+
+        <div
+            id="booking-conf"
+            style="
+                display:none;
+                margin-top:20px;
+                padding:15px;
+                background:#d1fae5;
+                border-radius:10px;
+            ">
+        </div>
+        <h3>📍 Live Location</h3>
+
+<div id="live-location">
+    Loading...
+</div>
+
+<div id="map"
+     style="
+        height:400px;
+        margin-top:15px;
+        border-radius:10px;
+     ">
+</div>
+        <div id="journey-tracker"
+     style="display:none;margin-top:20px;padding:15px;background:#eefaf0;border-radius:10px;">
+
+    <h3>🚆 Live Journey Tracker</h3>
+
+    <p>
+        <strong>Current Stop:</strong>
+        <span id="current-stop">-</span>
+    </p>
+
+    <p>
+        <strong>Next Stop:</strong>
+        <span id="next-stop">-</span>
+    </p>
+
+    <p>
+        <strong>ETA:</strong>
+        <span id="eta">-</span>
+    </p>
+
+    <div style="width:100%;height:12px;background:#ddd;border-radius:20px;overflow:hidden;">
+        <div id="journey-progress"
+             style="width:0%;height:100%;background:#22c55e;transition:1s;">
+        </div>
+    </div>
+
+</div>
+
+    </div>
+
+</div>
+
+<script>
+
+const API =
+"http://localhost:8080/api/routes";
+
+async function loadRoutesForBooking() {
+    try {
+        const res = await fetch(API);
+
+        if (!res.ok) {
+            throw new Error("API Error");
+        }
+
+        const routes = await res.json();
+
+        const select = document.getElementById("route-select");
+
+        select.innerHTML = "";
+
+        if (!routes || routes.length === 0) {
+            select.innerHTML =
+                '<option>No Routes Available</option>';
+            return;
+        }
+
+        routes.forEach(route => {
+
+            const option =
+                document.createElement("option");
+
+            option.value = route.id;
+
+            option.textContent =
+                route.routeNumber +
+                " — " +
+                route.name;
+
+            option.dataset.stops =
+                JSON.stringify(route.stops);
+
+            select.appendChild(option);
+        });
+
+        updateStops();
+
+    } catch (error) {
+
+        console.error("Route Load Error:", error);
+
+        document.getElementById("route-select").innerHTML =
+            '<option>Failed to load routes</option>';
+    }
+}
+function updateStops() {
+
+    const route =
+        document.getElementById(
+            "route-select"
+        );
+
+    const selected =
+        route.selectedOptions[0];
+
+    if(!selected) return;
+
+    const stops =
+        JSON.parse(
+            selected.dataset.stops
+        );
+
+    const from =
+        document.getElementById(
+            "from-select"
+        );
+
+    const to =
+        document.getElementById(
+            "to-select"
+        );
+
+    from.innerHTML = "";
+    to.innerHTML = "";
+
+    stops.forEach(stop => {
+
+        const f =
+            document.createElement(
+                "option"
+            );
+
+        f.value =
+            stop.name;
+
+        f.textContent =
+            stop.name;
+
+        from.appendChild(f);
+
+        const t =
+            document.createElement(
+                "option"
+            );
+
+        t.value =
+            stop.name;
+
+        t.textContent =
+            stop.name;
+
+        to.appendChild(t);
+
+    });
+
+    if(stops.length > 1){
+
+        to.selectedIndex =
+            stops.length - 1;
+    }
+}
+
+document
+.getElementById(
+    "route-select"
+)
+.addEventListener(
+    "change",
+    updateStops
+);
+
+function calculateFare(){
+
+    const passengers =
+        parseInt(
+            document.getElementById(
+                "passengers"
+            ).value
+        );
+
+    const fare =
+        passengers * 50;
+
+    document.getElementById(
+        "fare"
+    ).innerHTML =
+        "Total Fare: ₹" +
+        fare;
+
+    return fare;
+}
+
+document
+.getElementById(
+    "passengers"
+)
+.addEventListener(
+    "change",
+    calculateFare
+);
+
+
+async function handleBooking() {
+
+    const route =
+        document.getElementById("route-select")
+        .selectedOptions[0]
+        .textContent;
+
+    const from =
+        document.getElementById("from-select").value;
+
+    const to =
+        document.getElementById("to-select").value;
+
+    const date =
+        document.getElementById("travel-date").value;
+
+    const passengers =
+        parseInt(
+            document.getElementById("passengers").value
+        );
+
+    const userEmail =
+        localStorage.getItem("user");
+
+    if (!userEmail) {
+
+        alert("Please Login First");
+
+        window.location.href =
+            "login.html";
+
+        return;
+    }
+
+    const fare = calculateFare();
+
+    alert(
+        "Payment Successful\nAmount ₹" + fare
+    );
+
+    const bookingData = {
+
+        userEmail,
+        route,
+        from,
+        to,
+        travelDate: date,
+        passengers,
+        paymentStatus: "PAID",
+        amount: fare
+    };
+
+    console.log("Sending:", bookingData);
+
+    try {
+
+        const response =
+            await fetch(
+                "http://localhost:8080/api/bookings",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body:
+                        JSON.stringify(
+                            bookingData
+                        )
+                }
+            );
+
+        const data =
+            await response.json();
+
+        console.log(
+            "Saved Booking:",
+            data
+        );
+
+        // Save bookingId for tracking
+        localStorage.setItem(
+            "bookingId",
+            data.bookingId
+        );
+
+        console.log(
+            "Stored Booking ID:",
+            data.bookingId
+        );
+
+        if (response.ok) {
+
+            document
+                .getElementById(
+                    "track-btn"
+                )
+                .style.display =
+                "block";
+
+            document
+                .getElementById(
+                    "booking-conf"
+                )
+                .style.display =
+                "block";
+
+            document
+                .getElementById(
+                    "booking-conf"
+                )
+                .innerHTML =
+
+                `
+                <h3>
+                ✅ Booking Successful
+                </h3>
+
+                <strong>
+                ${route}
+                </strong>
+
+                <br><br>
+
+                ${from}
+                →
+                ${to}
+
+                <br>
+
+                📅 ${date}
+
+                <br>
+
+                👥 ${passengers}
+
+                <br>
+
+                💰 ₹${fare}
+
+                <br>
+
+                🆔 Booking ID:
+                ${data.bookingId}
+                `;
+
+        } else {
+
+            alert(
+                "Booking Failed"
+            );
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert(
+            "Server Error"
+        );
+    }
+}
+document
+.getElementById(
+    "travel-date"
+)
+.valueAsDate =
+new Date();
+
+loadRoutesForBooking();
+
+calculateFare();
+let currentIndex = 0;
+let trackerInterval = null;
+function trackJourney() {
+
+    const bookingId =
+        localStorage.getItem("bookingId");
+
+    if (!bookingId) {
+        alert("No Booking Found");
+        return;
+    }
+
+    document.getElementById(
+        "journey-tracker"
+    ).style.display = "block";
+
+    if (trackerInterval) {
+        clearInterval(trackerInterval);
+    }
+
+    loadJourneyStatus();
+
+    trackerInterval = setInterval(
+        loadJourneyStatus,
+        10000
+    );
+}
+function updateJourney(stops){
+
+    document.getElementById(
+        "current-stop"
+    ).innerHTML =
+    stops[currentIndex].name;
+
+    document.getElementById(
+        "next-stop"
+    ).innerHTML =
+    stops[currentIndex + 1]
+        ? stops[currentIndex + 1].name
+        : "Destination";
+
+    const progress =
+        ((currentIndex + 1)
+        / stops.length) * 100;
+
+    document.getElementById(
+        "journey-progress"
+    ).style.width =
+    progress + "%";
+
+    const remaining =
+        stops.length -
+        currentIndex - 1;
+
+    document.getElementById(
+        "eta"
+    ).innerHTML =
+    (remaining * 2) + " mins";
+}
+async function loadJourneyStatus() {
+
+    const bookingId =
+        localStorage.getItem("bookingId");
+
+    try {
+
+        const response =
+            await fetch(
+                `http://localhost:8080/api/journey/${bookingId}`
+            );
+
+        const data =
+            await response.json();
+
+        document.getElementById(
+            "current-stop"
+        ).innerHTML =
+        data.currentStop;
+
+        document.getElementById(
+            "next-stop"
+        ).innerHTML =
+        data.nextStop;
+
+        document.getElementById(
+            "eta"
+        ).innerHTML =
+        data.eta;
+
+        document.getElementById(
+            "journey-progress"
+        ).style.width =
+        data.progress + "%";
+
+        if (data.progress >= 100) {
+
+            clearInterval(
+                trackerInterval
+            );
+
+            trackerInterval = null;
+        }
+
+    } catch (e) {
+
+        console.error(e);
+
+    }
+}
+async function loadLocation() {
+    try {
+
+        const routeId = "KOL-BL";
+
+        const res = await fetch(
+            "http://localhost:8080/api/location/" + routeId
+        );
+
+        const data = await res.json();
+
+        document.getElementById("live-location").innerHTML =
+            "📍 Latitude: " + data.latitude +
+            "<br>📍 Longitude: " + data.longitude;
+
+        marker.setLatLng([
+            data.latitude,
+            data.longitude
+        ]);
+
+        map.setView([
+            data.latitude,
+            data.longitude
+        ], 14);
+
+    } catch (e) {
+
+        console.error(e);
+
+        document.getElementById("live-location").innerHTML =
+            "Location unavailable";
+    }
+}
+loadLocation();
+
+setInterval(
+    loadLocation,
+    5000
+);
+let map = L.map('map').setView(
+    [22.5726, 88.3639],
+    12
+);
+
+L.tileLayer(
+    'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {
+        attribution:
+        '&copy; OpenStreetMap'
+    }
+).addTo(map);
+
+let marker = L.marker(
+    [22.5726, 88.3639]
+).addTo(map);
+</script>
+
+</body>
+</html>

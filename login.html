@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="navbar">
+    <div class="nav-brand">
+    <span id="nav-site-name">🚇 Next Stop</span>
+
+    <span class="nav-caption" id="nav-caption">
+        Connecting Every Stop of Your Journey
+    </span>
+</div>
+    <div class="nav-links">
+        <a href="index.html" id="nav-home"></a>
+        <a href="booking.html" id="nav-book"></a>
+        <a href="about.html" id="nav-about"></a>
+    </div>
+    <div class="lang-switcher">
+        <button onclick="setLang('en')" id="lang-en">EN</button>
+        <button onclick="setLang('bn')" id="lang-bn">বাং</button>
+        <button onclick="setLang('hi')" id="lang-hi">हि</button>
+    </div>
+</nav>
+
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-logo">🚇</div>
+        <div class="auth-title" id="login-title"></div>
+        <div class="auth-sub" id="login-sub"></div>
+
+        <div class="form-group">
+            <label id="label-email"></label>
+            <input
+    type="email"
+    id="email"
+    placeholder="Enter your email"
+/>
+        </div>
+
+        <div class="form-group">
+            <label id="label-password"></label>
+            <input
+    type="password"
+    id="password"
+    placeholder="Enter your password"
+/>
+        </div>
+
+        <!-- Error message দেখাবে -->
+        <div id="error-msg" style="color:red; margin-bottom:10px; display:none;"></div>
+
+        <button class="auth-btn" id="login-btn" onclick="handleLogin()"></button>
+<div style="margin-top:15px;text-align:center;">
+    <a href="forgot-password.html">
+        Forgot Password?
+    </a>
+</div>
+        <div class="auth-switch">
+            <span id="no-account"></span>
+            <a href="signup.html" id="goto-signup"></a>
+        </div>
+    </div>
+</div>
+
+<script src="lang.js"></script>
+<script>
+function applyLang() {
+    document.getElementById('nav-site-name').textContent = t('siteName');
+    document.getElementById('nav-home').textContent = t('home');
+    document.getElementById('nav-book').textContent = t('bookTicket');
+    document.getElementById('nav-about').textContent = t('about');
+    document.getElementById('login-title').textContent = t('loginTitle');
+    document.getElementById('login-sub').textContent = t('loginSub');
+    document.getElementById('label-email').textContent = t('email');
+    document.getElementById('label-password').textContent = t('password');
+    document.getElementById('email').placeholder = t('email');
+document.getElementById('password').placeholder = t('password');
+    document.getElementById('login-btn').textContent = t('loginBtn');
+    document.getElementById('no-account').textContent = t('noAccount') + ' ';
+    document.getElementById('goto-signup').textContent = t('signup');
+    document.querySelectorAll('.lang-switcher button').forEach(b => b.classList.remove('active-lang'));
+    document.getElementById('lang-' + currentLang).classList.add('active-lang');
+ document.getElementById('nav-site-name').textContent =
+    '🚇 ' + t('siteName');
+
+document.getElementById('nav-caption').textContent =
+    t('tagline');
+}
+
+async function handleLogin() {
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    const errorMsg = document.getElementById('error-msg');
+    const loginBtn = document.getElementById('login-btn');
+
+    // Validation
+    if (!email || !password) {
+        errorMsg.textContent = 'Please fill all fields';
+        errorMsg.style.display = 'block';
+        return;
+    }
+
+    // Button loading state
+    loginBtn.textContent = 'Logging in...';
+    loginBtn.disabled = true;
+    errorMsg.style.display = 'none';
+
+    try {
+        const response = await fetch('http://localhost:8080/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('user', data.email);
+
+            if (data.name) {
+                localStorage.setItem('userName', data.name);
+            } else {
+                localStorage.setItem('userName', data.email);
+            }
+
+            window.location.href = 'index.html';
+        } else {
+            // Server থেকে error message দেখান
+            errorMsg.textContent = data.message || 'Login failed';
+            errorMsg.style.display = 'block';
+            loginBtn.textContent = t('loginBtn');
+            loginBtn.disabled = false;
+        }
+
+    } catch (err) {
+        console.error(err);
+
+        errorMsg.textContent =
+            'Cannot connect to server: ' + err.message;
+
+        errorMsg.style.display = 'block';
+
+        loginBtn.textContent = t('loginBtn');
+        loginBtn.disabled = false;
+    }
+}
+
+applyLang();
+</script>
+</body>
+</html>

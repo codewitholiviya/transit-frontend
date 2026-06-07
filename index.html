@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Next Stop</title>
+    <link rel="stylesheet" href="style.css">
+    
+</head>
+<body>
+
+<nav class="navbar">
+<div class="nav-brand">
+    <div class="brand-title">
+        🚇 <span id="nav-site-name">Next Stop</span>
+    </div>
+
+    <span class="nav-caption" id="nav-caption">
+        Connecting Every Stop of Your Journey
+    </span>
+</div>
+    <div class="nav-links">
+        <a href="index.html" id="nav-home"></a>
+        <a href="booking.html" id="nav-book"></a>
+        <a href="about.html" id="nav-about"></a>
+        <a href="login.html" id="nav-login" class="btn-outline"></a>
+        <a href="signup.html" id="nav-signup" class="btn-primary"></a>
+        
+     <div id="welcome-user" class="welcome-user"></div>
+
+    <button id="logout-btn"
+            style="display:none;"
+            onclick="logout()">
+        Logout
+    </button>
+    </div>
+    <div class="lang-switcher">
+        <button onclick="setLang('en')" id="lang-en">EN</button>
+        <button onclick="setLang('bn')" id="lang-bn">বাং</button>
+        <button onclick="setLang('hi')" id="lang-hi">हि</button>
+    </div>
+</nav>
+
+
+
+<div class="controls">
+    <div class="filter-row">
+        <button class="filter-btn active" onclick="filterType('ALL', this)" id="btn-all"></button>
+        <button class="filter-btn" onclick="filterType('METRO', this)" id="btn-metro"></button>
+        <button class="filter-btn" onclick="filterType('TRAIN', this)" id="btn-train"></button>
+                <button class="filter-btn" onclick="filterType('BUS', this)" id="btn-bus"></button>
+
+        <button class="filter-btn delayed-filter" onclick="toggleDelayed(this)" id="btn-delayed"></button>
+    </div>
+    <div class="search-box">
+        <input type="text" id="search-input" oninput="applyFilters()">
+    </div>
+    <div class="city-row" id="city-row"></div>
+</div>
+
+<main id="routes-container">
+    <div class="no-results">Loading...</div>
+</main>
+
+<footer>
+    <div class="footer-grid">
+        <div class="footer-col">
+            <h3>🚇 <span id="footer-site"></span></h3>
+            <p id="footer-desc"></p>
+        </div>
+        <div class="footer-col">
+            <h4 id="footer-links-title"></h4>
+            <ul>
+                <li><a href="index.html" id="footer-home"></a></li>
+                <li><a href="booking.html" id="footer-book"></a></li>
+                <li><a href="about.html" id="footer-about"></a></li>
+            </ul>
+        </div>
+        <div class="footer-col">
+            <h4 id="footer-contact-title"></h4>
+            <p>📧 nextstophelp@gmail.com</p>
+            <p>📞 1800-123-4567</p>
+        </div>
+    </div>
+    <div class="footer-bottom" id="footer-rights"></div>
+</footer>
+
+<script src="lang.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+
+<script src="app.js"></script>
+</body>
+</html>
